@@ -31,17 +31,44 @@ screenshot_0_thumbnail/<appid>.jpg
 ## Usage Example
 
 ```python
+from pathlib import Path
+
 from PIL import Image
 
-img = Image.open("screenshot_0_thumbnail/1000000.jpg")
-print(img.size)  # e.g. (600, 338)
+image_path = Path("screenshot_0_thumbnail/1000000.jpg")
+with Image.open(image_path) as img:
+    print(img.size)
 ```
 
 ```python
-import os
+from pathlib import Path
 
-app_ids = [int(f.replace(".jpg", "")) for f in os.listdir("screenshot_0_thumbnail")]
+image_paths = Path("screenshot_0_thumbnail").glob("*.jpg")
+app_ids = sorted(int(path.stem) for path in image_paths)
 print(len(app_ids), "screenshots available")
+```
+
+## Validation
+
+Requires Python 3.11 or later.
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 scripts/validate_dataset.py
+```
+
+The validator checks that every directory entry is a `<appid>.jpg` file, App IDs are positive and unique, and every image is a readable JPEG. It fully decodes each image to detect corrupt data and reports the App ID range and maximum dimensions.
+
+To refresh the image count, App ID range, and maximum dimensions in this README after dataset changes:
+
+```bash
+python3 scripts/validate_dataset.py --update-readme
+```
+
+Run the tests with:
+
+```bash
+python3 -m unittest discover -s tests -v
 ```
 
 ## Store Banners
